@@ -1,0 +1,1027 @@
+<!DOCTYPE html>
+<html class="dark" lang="en">
+<head>
+    <meta charset="utf-8"/>
+    <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+    <title>PAM Sentinel | Executive Risk Dashboard</title>
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet"/>
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+    <script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    "colors": {
+                        "inverse-on-surface": "#2f3133",
+                        "on-secondary-fixed": "#261900",
+                        "surface-dim": "#121416",
+                        "primary-fixed": "#bceaf4",
+                        "primary-fixed-dim": "#a1ced8",
+                        "surface-container-high": "#282a2c",
+                        "error-container": "#93000a",
+                        "secondary-fixed": "#ffdea1",
+                        "background": "#121416",
+                        "inverse-primary": "#38656d",
+                        "primary": "#a1ced8",
+                        "secondary-container": "#d09a00",
+                        "secondary": "#f8bd32",
+                        "on-tertiary-fixed-variant": "#733333",
+                        "surface-variant": "#333537",
+                        "tertiary-fixed-dim": "#ffb3b1",
+                        "on-error-container": "#ffdad6",
+                        "on-primary-fixed-variant": "#1e4d55",
+                        "tertiary-container": "#67292a",
+                        "inverse-surface": "#e2e2e5",
+                        "surface-container": "#1e2022",
+                        "on-primary-container": "#82afb8",
+                        "on-secondary-fixed-variant": "#5c4300",
+                        "primary-container": "#12434b",
+                        "on-tertiary": "#571d1e",
+                        "on-tertiary-container": "#e7908e",
+                        "on-surface": "#e2e2e5",
+                        "on-secondary": "#402d00",
+                        "surface-container-lowest": "#0c0e10",
+                        "on-error": "#690005",
+                        "outline-variant": "#40484a",
+                        "surface-container-highest": "#333537",
+                        "tertiary-fixed": "#ffdad8",
+                        "surface": "#121416",
+                        "secondary-fixed-dim": "#f8bd32",
+                        "error": "#ffb4ab",
+                        "on-surface-variant": "#c0c8ca",
+                        "outline": "#8a9294",
+                        "surface-bright": "#37393b",
+                        "surface-tint": "#a1ced8",
+                        "on-secondary-container": "#4b3600",
+                        "on-primary": "#00363e",
+                        "on-primary-fixed": "#001f24",
+                        "on-tertiary-fixed": "#3b080b",
+                        "tertiary": "#ffb3b1",
+                        "surface-container-low": "#1a1c1e",
+                        "on-background": "#e2e2e5"
+                    },
+                    "borderRadius": {
+                        "DEFAULT": "0.25rem",
+                        "lg": "0.5rem",
+                        "xl": "0.75rem",
+                        "full": "9999px"
+                    },
+                    "spacing": {
+                        "stack-sm": "4px",
+                        "unit": "8px",
+                        "cluster-gap": "40px",
+                        "container-padding": "24px",
+                        "gutter": "16px",
+                        "stack-md": "12px"
+                    },
+                    "fontFamily": {
+                        "headline-lg": ["Inter"],
+                        "display-lg": ["Inter"],
+                        "body-sm": ["Inter"],
+                        "headline-lg-mobile": ["Inter"],
+                        "title-md": ["Inter"],
+                        "body-lg": ["Inter"],
+                        "label-md": ["JetBrains Mono"]
+                    },
+                    "fontSize": {
+                        "headline-lg": ["32px", {"lineHeight": "40px", "fontWeight": "600"}],
+                        "display-lg": ["48px", {"lineHeight": "56px", "letterSpacing": "-0.02em", "fontWeight": "700"}],
+                        "body-sm": ["14px", {"lineHeight": "20px", "fontWeight": "400"}],
+                        "headline-lg-mobile": ["24px", {"lineHeight": "32px", "fontWeight": "600"}],
+                        "title-md": ["20px", {"lineHeight": "28px", "fontWeight": "500"}],
+                        "body-lg": ["16px", {"lineHeight": "24px", "fontWeight": "400"}],
+                        "label-md": ["12px", {"lineHeight": "16px", "letterSpacing": "0.05em", "fontWeight": "500"}]
+                    }
+                },
+            },
+        }
+    </script>
+    <style>
+        body { background-color: #121416; color: #e2e2e5; }
+        .material-symbols-outlined { font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24; }
+        .glass-card { background: rgba(36, 39, 42, 0.8); backdrop-filter: blur(12px); border: 1px solid #2d3135; transition: border-color 0.2s ease; }
+        .risk-gauge-track { stroke: #2d3135; stroke-dasharray: 283; stroke-dashoffset: 0; }
+        .risk-gauge-fill { stroke: #a1ced8; stroke-dasharray: 283; stroke-dashoffset: 283; transition: stroke-dashoffset 0.8s ease-in-out, stroke 0.5s ease; }
+        
+        /* Dashboard Emergency Freeze Slider */
+        .horizontal-slider { appearance: none; height: 48px; border-radius: 999px; background: #2d3135; outline: none; position: relative; overflow: hidden; cursor: pointer; }
+        .horizontal-slider::-webkit-slider-thumb { appearance: none; width: 48px; height: 48px; border-radius: 50%; background: #dca513; border: 4px solid #2d3135; cursor: pointer; box-shadow: -400px 0 0 400px #dca513; transition: background 0.3s ease; }
+        .horizontal-slider::-moz-range-thumb { width: 48px; height: 48px; border-radius: 50%; background: #dca513; border: 4px solid #2d3135; cursor: pointer; box-shadow: -400px 0 0 400px #dca513; transition: background 0.3s ease; }
+        .horizontal-slider:disabled { opacity: 0.4; cursor: not-allowed; }
+        .horizontal-slider:disabled::-webkit-slider-thumb { background: #40484a; box-shadow: -400px 0 0 400px #40484a; cursor: not-allowed; }
+
+        /* Approval Page Swipe to Approve Slider */
+        .custom-slider-thumb::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 48px;
+            height: 48px;
+            background: #dca513;
+            cursor: pointer;
+            border-radius: 8px;
+            border: none;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.3);
+        }
+        .custom-slider-thumb::-moz-range-thumb {
+            width: 48px;
+            height: 48px;
+            background: #dca513;
+            cursor: pointer;
+            border-radius: 8px;
+            border: none;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.3);
+        }
+        
+        .custom-scrollbar::-webkit-scrollbar { width: 4px; }
+        .custom-scrollbar::-webkit-scrollbar-track { background: transparent; }
+        .custom-scrollbar::-webkit-scrollbar-thumb { background: #40484a; border-radius: 10px; }
+        .glass-effect { background: rgba(36, 39, 42, 0.8); backdrop-filter: blur(12px); }
+    </style>
+</head>
+<body class="font-body-lg text-body-lg overflow-hidden">
+    <!-- Sidebar Navigation Shell -->
+    <aside class="flex flex-col h-screen fixed left-0 top-0 bg-surface-container border-r border-outline-variant h-full w-64 z-50">
+        <div class="p-container-padding">
+            <h1 class="font-headline-lg text-headline-lg font-bold text-secondary">PAM Sentinel</h1>
+            <p class="font-label-md text-label-md text-on-surface-variant opacity-70">Insider Threat Protection</p>
+        </div>
+        <nav class="flex-1 px-4 space-y-2 mt-8">
+            <button id="nav-dashboard" class="w-full flex items-center gap-3 px-4 py-3 text-on-secondary-container bg-secondary-container rounded-lg font-bold transition-all active:scale-95 duration-200">
+                <span class="material-symbols-outlined">dashboard</span>
+                <span class="font-label-md">Dashboard</span>
+            </button>
+            <button id="nav-workflows" class="w-full flex items-center gap-3 px-4 py-3 text-on-surface-variant hover:text-on-surface hover:bg-surface-variant transition-all duration-200 rounded-lg">
+                <span class="material-symbols-outlined">rule</span>
+                <span class="font-label-md">Approval Workflows</span>
+            </button>
+            <button class="w-full flex items-center gap-3 px-4 py-3 text-on-surface-variant hover:text-on-surface hover:bg-surface-variant transition-colors duration-200 rounded-lg cursor-not-allowed opacity-50">
+                <span class="material-symbols-outlined">security</span>
+                <span class="font-label-md">Mitigation Center</span>
+            </button>
+            <button class="w-full flex items-center gap-3 px-4 py-3 text-on-surface-variant hover:text-on-surface hover:bg-surface-variant transition-colors duration-200 rounded-lg cursor-not-allowed opacity-50">
+                <span class="material-symbols-outlined">history</span>
+                <span class="font-label-md">Logs</span>
+            </button>
+            <button class="w-full flex items-center gap-3 px-4 py-3 text-on-surface-variant hover:text-on-surface hover:bg-surface-variant transition-colors duration-200 rounded-lg cursor-not-allowed opacity-50">
+                <span class="material-symbols-outlined">settings</span>
+                <span class="font-label-md">Settings</span>
+            </button>
+        </nav>
+        <div class="p-4 mt-auto">
+            <div class="flex items-center gap-3 p-3 bg-surface-container-low rounded-xl border border-outline-variant">
+                <div class="w-10 h-10 rounded-full overflow-hidden bg-primary-container flex items-center justify-center">
+                    <img class="w-full h-full object-cover" alt="Analyst Avatar" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCFgIDJXxYjxMdGmcmgrnTN6VInaWqtwalrwX5vbQRg4bEI2Fv7Qk9V8PlIQrC-eH9H-JoRWJFM62TLjB0ztl_gaKjUUUZbMuRNgHQkOA4OHGugT30qkxToR4YTpHcRao9Vwwv1rkFBpGrolXVuy9pj9nAhvzEsagDzOCuyPJW5UHhvaV3IC4WQExEtJ-oEEngdFQAZF2N92WlKO1e9wn7KZ25O6agu08var4NCd2DYiVvJue4-nc208A"/>
+                </div>
+                <div>
+                    <p class="font-label-md text-on-surface font-bold">Admin Active</p>
+                    <p class="text-[10px] text-on-surface-variant uppercase tracking-widest">Level 5 Access</p>
+                </div>
+            </div>
+        </div>
+    </aside>
+
+    <!-- Top Navigation Shell -->
+    <header class="flex justify-between items-center w-full px-container-padding h-16 ml-64 max-w-[calc(100%-16rem)] bg-surface border-b border-outline-variant fixed top-0 z-40">
+        <div class="flex items-center gap-4 w-1/3">
+            <div class="relative w-full">
+                <span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-on-surface-variant text-sm">search</span>
+                <input class="bg-surface-container-low border-outline-variant text-on-surface rounded-full py-2 pl-10 pr-4 w-full focus:ring-secondary focus:border-secondary text-sm border" placeholder="Search risk entities..." type="text"/>
+            </div>
+        </div>
+        <div class="flex items-center gap-6">
+            <button class="relative text-on-surface-variant hover:bg-surface-container-high p-2 rounded-full transition-colors">
+                <span class="material-symbols-outlined">notifications</span>
+                <span class="absolute top-2 right-2 w-2 h-2 bg-secondary rounded-full"></span>
+            </button>
+            <div class="h-8 w-[1px] bg-outline-variant"></div>
+            <div class="flex items-center gap-2">
+                <span class="font-label-md text-label-md text-on-surface-variant">System Status:</span>
+                <span class="text-secondary font-bold text-sm">Operational</span>
+            </div>
+        </div>
+    </header>
+
+    <!-- Content Area -->
+    <div class="ml-64 mt-16 h-[calc(100vh-64px)] overflow-y-auto custom-scrollbar">
+        
+        <!-- DASHBOARD VIEW -->
+        <main id="view-dashboard" class="p-container-padding">
+            <div class="grid grid-cols-12 gap-gutter max-w-7xl mx-auto">
+                <!-- Cluster 1: Primary Risk Gauge & Context -->
+                <section class="col-span-12 lg:col-span-4 space-y-gutter">
+                    <div class="glass-card rounded-xl p-container-padding flex flex-col items-center justify-center min-h-[400px] relative overflow-hidden">
+                        <div class="absolute top-4 right-4 group">
+                            <span class="material-symbols-outlined text-on-surface-variant cursor-help">info</span>
+                            <div class="absolute right-0 top-8 w-64 p-3 bg-surface-container-highest text-on-surface text-xs rounded-lg opacity-0 group-hover:opacity-100 transition-opacity z-10 pointer-events-none border border-outline shadow-xl">
+                                System Health displays overall environment stability. Higher anomaly scores from active sessions pull down this score.
+                            </div>
+                        </div>
+                        <h2 class="font-title-md text-title-md text-on-surface mb-8">System Health Score</h2>
+                        <div class="relative w-64 h-64">
+                            <svg class="w-full h-full transform -rotate-90" viewbox="0 0 100 100">
+                                <circle class="risk-gauge-track" cx="50" cy="50" fill="transparent" r="45" stroke-width="8"></circle>
+                                <circle id="gauge-fill" class="risk-gauge-fill animate-pulse" cx="50" cy="50" fill="transparent" r="45" stroke-width="8"></circle>
+                            </svg>
+                            <div class="absolute inset-0 flex flex-col items-center justify-center transform rotate-0">
+                                <span id="gauge-value" class="font-display-lg text-display-lg text-secondary">--</span>
+                                <span id="gauge-label" class="font-label-md text-label-md text-primary tracking-widest uppercase">Calculating</span>
+                            </div>
+                        </div>
+                        <div class="mt-8 grid grid-cols-2 gap-4 w-full">
+                            <div class="bg-surface-container-low p-3 rounded-lg border border-outline-variant text-center">
+                                <p class="font-label-md text-[10px] text-on-surface-variant uppercase">Threat Events</p>
+                                <p id="threat-events-count" class="font-title-md text-title-md text-primary">0</p>
+                            </div>
+                            <div class="bg-surface-container-low p-3 rounded-lg border border-outline-variant text-center">
+                                <p class="font-label-md text-[10px] text-on-surface-variant uppercase">Compliance</p>
+                                <p class="font-title-md text-title-md text-primary">98%</p>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Cluster 2: Summary Action Cards -->
+                    <div class="grid grid-cols-2 gap-gutter">
+                        <div class="glass-card p-4 rounded-xl flex flex-col justify-between hover:bg-surface-container-highest transition-colors cursor-pointer group">
+                            <div class="flex justify-between items-start">
+                                <span class="material-symbols-outlined text-secondary" style="font-variation-settings: 'FILL' 1;">lan</span>
+                                <span class="material-symbols-outlined text-on-surface-variant text-sm opacity-0 group-hover:opacity-100 transition-opacity">open_in_new</span>
+                            </div>
+                            <div class="mt-4">
+                                <p id="active-sessions-count" class="font-display-lg text-2xl font-bold text-on-surface">--</p>
+                                <p class="font-label-md text-[10px] text-on-surface-variant uppercase">Active Privileged Sessions</p>
+                            </div>
+                        </div>
+                        <div id="pending-card-btn" class="glass-card p-4 rounded-xl flex flex-col justify-between hover:bg-surface-container-highest transition-colors cursor-pointer group border-l-4 border-l-secondary">
+                            <div class="flex justify-between items-start">
+                                <span class="material-symbols-outlined text-secondary" style="font-variation-settings: 'FILL' 1;">pending_actions</span>
+                                <span class="material-symbols-outlined text-on-surface-variant text-sm opacity-0 group-hover:opacity-100 transition-opacity">open_in_new</span>
+                            </div>
+                            <div class="mt-4">
+                                <p id="pending-approvals-count" class="font-display-lg text-2xl font-bold text-on-surface">--</p>
+                                <p class="font-label-md text-[10px] text-on-surface-variant uppercase">Pending Approvals</p>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+                
+                <!-- Cluster 3 & 4: Elevated Risk Sessions & Risk Control -->
+                <section class="col-span-12 lg:col-span-5 space-y-gutter">
+                    <div class="glass-card rounded-xl p-container-padding h-full flex flex-col min-h-[520px]">
+                        <div class="flex justify-between items-center mb-6">
+                            <h2 class="font-title-md text-title-md text-on-surface">Elevated Risk Sessions</h2>
+                            <span class="px-3 py-1 bg-surface-container-highest text-on-surface-variant text-[10px] rounded-full uppercase tracking-tighter">Live Monitor</span>
+                        </div>
+                        <div class="overflow-y-auto max-h-[300px] flex-1 pr-1 custom-scrollbar">
+                            <table class="w-full text-left border-separate border-spacing-y-2">
+                                <thead>
+                                    <tr class="text-on-surface-variant font-label-md text-xs uppercase">
+                                        <th class="pb-2 pl-2">User / Identity</th>
+                                        <th class="pb-2">Resource</th>
+                                        <th class="pb-2">Risk Score</th>
+                                        <th class="pb-2 text-right">Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="sessions-table-body" class="space-y-4">
+                                    <!-- Dynamic content loads here -->
+                                </tbody>
+                            </table>
+                        </div>
+                        
+                        <!-- Risk Threshold Slider (Cognitive Script Breaking) -->
+                        <div class="pt-8 mt-auto">
+                            <div class="p-4 bg-surface-container-high rounded-xl border border-outline">
+                                <div class="flex justify-between items-center mb-4">
+                                    <span class="font-label-md text-xs text-on-surface-variant uppercase">Emergency Session Freeze</span>
+                                    <span class="material-symbols-outlined text-secondary text-sm">lock_person</span>
+                                </div>
+                                <input class="horizontal-slider w-full" id="freezeSlider" max="100" min="0" type="range" value="0" disabled/>
+                                <p id="freeze-slider-hint" class="text-center font-label-md text-[10px] text-on-surface-variant mt-3">Select an active session from the table to freeze</p>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+                
+                <!-- Cluster 5: Real-time Activity Stream -->
+                <section class="col-span-12 lg:col-span-3">
+                    <div class="glass-card rounded-xl p-container-padding h-full flex flex-col">
+                        <h2 class="font-title-md text-title-md text-on-surface mb-6">Activity Stream</h2>
+                        <div id="activity-stream" class="flex-1 space-y-6 relative custom-scrollbar overflow-y-auto pr-2 max-h-[460px]">
+                            <!-- Activity Line -->
+                            <div class="absolute left-[11px] top-2 bottom-2 w-0.5 bg-outline-variant opacity-30"></div>
+                            
+                            <div class="relative pl-8 group">
+                                <div class="absolute left-0 top-1 w-6 h-6 rounded-full bg-surface-container border-2 border-primary flex items-center justify-center z-10">
+                                    <span class="w-1.5 h-1.5 bg-primary rounded-full"></span>
+                                </div>
+                                <p class="font-label-md text-xs text-primary">14:22:05</p>
+                                <p class="text-sm font-medium mt-1">Admin access granted to SQL-PROD</p>
+                                <p class="text-xs text-on-surface-variant mt-1">User: s.miller_adm</p>
+                            </div>
+                            
+                            <div class="relative pl-8 group">
+                                <div class="absolute left-0 top-1 w-6 h-6 rounded-full bg-surface-container border-2 border-secondary flex items-center justify-center z-10">
+                                    <span class="w-1.5 h-1.5 bg-secondary rounded-full"></span>
+                                </div>
+                                <p class="font-label-md text-xs text-secondary">14:18:32</p>
+                                <p class="text-sm font-medium mt-1">Unusual command sequence detected</p>
+                                <p class="text-xs text-on-surface-variant mt-1">Session: RDP_8291 (j.doe_adm)</p>
+                            </div>
+                            
+                            <div class="relative pl-8 group">
+                                <div class="absolute left-0 top-1 w-6 h-6 rounded-full bg-surface-container border-2 border-outline-variant flex items-center justify-center z-10">
+                                    <span class="w-1.5 h-1.5 bg-outline-variant rounded-full"></span>
+                                </div>
+                                <p class="font-label-md text-xs text-on-surface-variant">13:55:10</p>
+                                <p class="text-sm font-medium mt-1">Routine audit log synchronization completed</p>
+                            </div>
+                            
+                            <div class="relative pl-8 group">
+                                <div class="absolute left-0 top-1 w-6 h-6 rounded-full bg-surface-container border-2 border-outline-variant flex items-center justify-center z-10">
+                                    <span class="w-1.5 h-1.5 bg-outline-variant rounded-full"></span>
+                                </div>
+                                <p class="font-label-md text-xs text-on-surface-variant">13:40:00</p>
+                                <p class="text-sm font-medium mt-1">Vault credential rotation scheduled</p>
+                            </div>
+                        </div>
+                        <button class="mt-6 w-full py-2 bg-surface-container-highest text-on-surface font-label-md text-xs rounded hover:text-secondary transition-colors uppercase tracking-widest">
+                            Export Full Log
+                        </button>
+                    </div>
+                </section>
+            </div>
+        </main>
+
+        <!-- APPROVAL WORKFLOWS VIEW -->
+        <main id="view-workflows" class="p-container-padding hidden">
+            <div class="max-w-7xl mx-auto">
+                <section class="mb-8">
+                    <span class="font-label-md text-label-md text-secondary tracking-widest uppercase">Admin Escalation</span>
+                    <h1 class="font-headline-lg text-headline-lg mt-2">Pending Approvals</h1>
+                    <p class="text-on-surface-variant max-w-xl mt-2">Critical access requests requiring manual verification. High-risk actions use a psychologically-frictioned workflow to prevent accidental authorization.</p>
+                </section>
+
+                <div class="grid grid-cols-12 gap-gutter">
+                    <!-- High Risk Requests Container -->
+                    <div id="workflows-list" class="col-span-12 lg:col-span-8 space-y-gutter">
+                        <!-- Dynamic Pending Workflows load here -->
+                    </div>
+
+                    <!-- Side Stats Panel -->
+                    <aside class="col-span-12 lg:col-span-4 space-y-gutter">
+                        <div class="bg-surface-container-low border border-outline-variant rounded-xl p-6">
+                            <h3 class="font-label-md text-label-md font-bold mb-6 text-on-surface uppercase tracking-widest">Risk Posture Analysis</h3>
+                            <div class="space-y-6">
+                                <div class="flex items-center justify-between">
+                                    <div class="flex items-center gap-3">
+                                        <div class="w-2 h-12 bg-secondary rounded-full"></div>
+                                        <div>
+                                            <p class="text-xs text-on-surface-variant">Current Vulnerability</p>
+                                            <p class="font-title-md text-title-md font-bold">Elevated</p>
+                                        </div>
+                                    </div>
+                                    <div class="h-10 w-10 flex items-center justify-center rounded-full bg-surface-container-highest">
+                                        <span class="material-symbols-outlined text-secondary">trending_up</span>
+                                    </div>
+                                </div>
+                                <div class="pt-4 border-t border-outline-variant">
+                                    <div class="flex justify-between text-xs mb-2">
+                                        <span class="text-on-surface-variant">Unauthorized Attempts</span>
+                                        <span class="text-on-surface">12 / 24h</span>
+                                    </div>
+                                    <div class="w-full h-1 bg-surface-container-highest rounded-full">
+                                        <div class="w-[45%] h-full bg-secondary rounded-full"></div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="bg-surface-container border border-outline-variant rounded-xl p-6">
+                            <h3 class="font-label-md text-label-md font-bold mb-4 text-on-surface uppercase tracking-widest">Access Timeline</h3>
+                            <div class="space-y-6 relative before:content-[''] before:absolute before:left-2 before:top-2 before:bottom-2 before:w-[1px] before:bg-outline-variant">
+                                <div class="relative pl-8">
+                                    <div class="absolute left-1 top-1 w-2 h-2 rounded-full bg-secondary border-4 border-surface-container"></div>
+                                    <p class="font-label-md text-label-md text-secondary font-bold">14:02</p>
+                                    <p class="text-xs text-on-surface-variant">Root Credential Request (Current)</p>
+                                </div>
+                                <div class="relative pl-8">
+                                    <div class="absolute left-1 top-1 w-2 h-2 rounded-full bg-primary border-4 border-surface-container"></div>
+                                    <p class="font-label-md text-label-md text-on-surface-variant font-bold">13:45</p>
+                                    <p class="text-xs text-on-surface-variant">SSH Tunnel Established: JumpServer01</p>
+                                </div>
+                            </div>
+                        </div>
+                    </aside>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Approve Dialog / Modal -->
+    <div id="approveModal" class="fixed inset-0 bg-black/60 backdrop-blur-sm flex items-center justify-center hidden z-[100]">
+        <div class="glass-card rounded-xl p-6 w-full max-w-md border border-outline-variant shadow-2xl">
+            <h3 class="font-title-md text-title-md text-on-surface mb-2">Approve Privileged Access</h3>
+            <p class="text-xs text-on-surface-variant mb-4">You are approving session authorization for workflow: <span id="modalWorkflowId" class="font-bold text-secondary"></span></p>
+            
+            <div class="space-y-4">
+                <div>
+                    <label for="approveReason" class="block font-label-md text-xs text-on-surface-variant mb-2 uppercase">Reason for Approval</label>
+                    <textarea id="approveReason" class="w-full bg-surface-container-low border border-outline-variant text-on-surface p-3 rounded-lg focus:ring-2 focus:ring-secondary focus:border-secondary outline-none text-sm h-24 resize-none" placeholder="Provide justification for granting access..."></textarea>
+                </div>
+                
+                <div class="flex justify-end gap-3 pt-2">
+                    <button id="closeModalBtn" class="px-4 py-2 bg-surface-container-highest text-on-surface font-label-md text-xs rounded hover:text-error transition-colors uppercase tracking-widest">
+                        Cancel
+                    </button>
+                    <button id="submitApproveBtn" class="px-4 py-2 bg-secondary text-on-secondary font-label-md text-xs rounded font-bold hover:bg-yellow-500 transition-colors uppercase tracking-widest">
+                        Approve Access
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer Health Bar Shell -->
+    <footer class="fixed bottom-0 right-0 w-[calc(100%-16rem)] px-container-padding py-2 flex justify-between items-center z-40 bg-surface-container-lowest border-t border-outline-variant">
+        <div class="flex items-center gap-4">
+            <span class="font-label-md text-label-md text-on-surface">System Health: <span class="text-primary">Operational</span></span>
+            <span class="w-1.5 h-1.5 rounded-full bg-primary animate-pulse"></span>
+            <div class="h-4 w-[1px] bg-outline-variant"></div>
+            <span id="risk-posture-text" class="font-label-md text-label-md text-on-surface-variant">Risk Posture: Stable</span>
+        </div>
+        <div class="flex gap-6">
+            <a class="font-label-md text-label-md text-on-surface-variant hover:text-primary transition-colors" href="#">Privacy Policy</a>
+            <a class="font-label-md text-label-md text-on-surface-variant hover:text-primary transition-colors" href="#">Security Compliance</a>
+            <a class="font-label-md text-label-md text-on-surface-variant hover:text-primary transition-colors" href="#">Contact Support</a>
+        </div>
+    </footer>
+
+    <!-- App Logic Scripts -->
+    <script>
+        const API_BASE = "http://localhost:8000";
+
+        // Navigation state
+        const navDashboard = document.getElementById("nav-dashboard");
+        const navWorkflows = document.getElementById("nav-workflows");
+        const viewDashboard = document.getElementById("view-dashboard");
+        const viewWorkflows = document.getElementById("view-workflows");
+        const pendingCardBtn = document.getElementById("pending-card-btn");
+
+        function switchView(target) {
+            if (target === "dashboard") {
+                viewDashboard.classList.remove("hidden");
+                viewWorkflows.classList.add("hidden");
+
+                navDashboard.className = "w-full flex items-center gap-3 px-4 py-3 text-on-secondary-container bg-secondary-container rounded-lg font-bold scale-95 transition-all duration-200";
+                navWorkflows.className = "w-full flex items-center gap-3 px-4 py-3 text-on-surface-variant hover:text-on-surface hover:bg-surface-variant transition-all duration-200 rounded-lg";
+            } else {
+                viewDashboard.classList.add("hidden");
+                viewWorkflows.classList.remove("hidden");
+
+                navWorkflows.className = "w-full flex items-center gap-3 px-4 py-3 text-on-secondary-container bg-secondary-container rounded-lg font-bold scale-95 transition-all duration-200";
+                navDashboard.className = "w-full flex items-center gap-3 px-4 py-3 text-on-surface-variant hover:text-on-surface hover:bg-surface-variant transition-all duration-200 rounded-lg";
+            }
+        }
+
+        navDashboard.addEventListener("click", () => switchView("dashboard"));
+        navWorkflows.addEventListener("click", () => switchView("workflows"));
+        pendingCardBtn.addEventListener("click", () => switchView("workflows"));
+
+        // Global State variables
+        let selectedSessionId = null;
+        let activeSessionsData = [];
+        let pendingWorkflowsData = [];
+        let currentApprovalWfId = null;
+
+        // Custom approve modal elements
+        const approveModal = document.getElementById("approveModal");
+        const modalWorkflowId = document.getElementById("modalWorkflowId");
+        const approveReason = document.getElementById("approveReason");
+        const closeModalBtn = document.getElementById("closeModalBtn");
+        const submitApproveBtn = document.getElementById("submitApproveBtn");
+
+        // 1. Fetch System Health and counters
+        async function updateStatusCounters() {
+            try {
+                const res = await fetch(`${API_BASE}/api/status`);
+                if (!res.ok) throw new Error("Status API returned error");
+                const data = await res.json();
+
+                // Update UI Counters
+                document.getElementById("active-sessions-count").innerText = data.active_sessions;
+                document.getElementById("pending-approvals-count").innerText = String(data.pending_approvals).padStart(2, '0');
+                
+                // Update Health gauge score value
+                const healthScore = data.system_health_score;
+                document.getElementById("gauge-value").innerText = healthScore;
+
+                // Adjust Circular Gauge Stroke Offset (Circumference ~ 283)
+                const offset = 283 - (283 * healthScore) / 100;
+                const gaugeFill = document.getElementById("gauge-fill");
+                gaugeFill.style.strokeDashoffset = offset;
+
+                // Calibrate gauge color and risk levels labels dynamically
+                const gaugeLabel = document.getElementById("gauge-label");
+                const riskPostureText = document.getElementById("risk-posture-text");
+                const threatEventsCount = document.getElementById("threat-events-count");
+
+                if (healthScore >= 80) {
+                    gaugeLabel.innerText = "Low Risk";
+                    gaugeLabel.className = "font-label-md text-label-md text-primary tracking-widest uppercase";
+                    gaugeFill.style.stroke = "#a1ced8"; // primary cyan
+                    riskPostureText.innerText = "Risk Posture: Stable";
+                    riskPostureText.className = "font-label-md text-label-md text-on-surface-variant";
+                } else if (healthScore >= 60) {
+                    gaugeLabel.innerText = "Elevated";
+                    gaugeLabel.className = "font-label-md text-label-md text-secondary tracking-widest uppercase";
+                    gaugeFill.style.stroke = "#f8bd32"; // secondary yellow
+                    riskPostureText.innerText = "Risk Posture: Guarded";
+                    riskPostureText.className = "font-label-md text-label-md text-secondary";
+                } else {
+                    gaugeLabel.innerText = "Suspicious";
+                    gaugeLabel.className = "font-label-md text-label-md text-error tracking-widest uppercase";
+                    gaugeFill.style.stroke = "#ffb4ab"; // error red
+                    riskPostureText.innerText = "Risk Posture: Compromised";
+                    riskPostureText.className = "font-label-md text-label-md text-error animate-pulse";
+                }
+            } catch (err) {
+                console.error("Error updates status counts: ", err);
+            }
+        }
+
+        // 2. Fetch Session Data
+        async function updateSessionsTable() {
+            try {
+                const res = await fetch(`${API_BASE}/api/sessions`);
+                if (!res.ok) throw new Error("Sessions API returned error");
+                const sessions = await res.json();
+                
+                // Store active and pending lists separately
+                activeSessionsData = sessions.filter(s => s.status === 'ACTIVE' || s.status === 'FROZEN' || s.status === 'APPROVED');
+                pendingWorkflowsData = sessions.filter(s => s.status === 'PENDING_APPROVAL');
+
+                // Update Threat Events count in UI (count active sessions classified as SUSPICIOUS)
+                const threatCount = activeSessionsData.filter(s => s.classification === 'SUSPICIOUS' && s.status === 'ACTIVE').length;
+                document.getElementById("threat-events-count").innerText = threatCount;
+                document.getElementById("threat-events-count").className = threatCount > 0 
+                    ? "font-title-md text-title-md text-error animate-bounce font-bold" 
+                    : "font-title-md text-title-md text-primary";
+
+                // Update Dashboard List
+                renderSessionsTable();
+                
+                // Update Workflows List
+                renderWorkflowsView();
+            } catch (err) {
+                console.error("Error updates sessions table: ", err);
+            }
+        }
+
+        // Render Dashboard Table
+        function renderSessionsTable() {
+            const tbody = document.getElementById("sessions-table-body");
+            tbody.innerHTML = "";
+
+            // Sort active sessions: Suspicious ones first, then by anomaly score descending
+            const sortedActive = [...activeSessionsData].sort((a, b) => {
+                if (a.classification === 'SUSPICIOUS' && b.classification !== 'SUSPICIOUS') return -1;
+                if (a.classification !== 'SUSPICIOUS' && b.classification === 'SUSPICIOUS') return 1;
+                return b.anomaly_score - a.anomaly_score;
+            });
+
+            if (sortedActive.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="4" class="text-center py-8 text-on-surface-variant font-label-md">No active sessions detected</td></tr>`;
+                return;
+            }
+
+            sortedActive.forEach(session => {
+                const isSelected = selectedSessionId === session.session_id;
+                
+                // Style variables based on status and classification
+                let riskBadgeClass = "";
+                let statusLabel = session.classification;
+                
+                if (session.status === 'FROZEN') {
+                    riskBadgeClass = "bg-surface-variant text-on-surface-variant border border-outline";
+                    statusLabel = "ISOLATED/FROZEN";
+                } else if (session.status === 'APPROVED') {
+                    riskBadgeClass = "bg-primary-container text-primary border border-primary/30";
+                    statusLabel = "APPROVED";
+                } else if (session.classification === 'SUSPICIOUS') {
+                    riskBadgeClass = "bg-error-container text-error border border-error/30 animate-pulse";
+                } else {
+                    riskBadgeClass = "bg-surface-container-highest text-on-surface-variant border border-outline-variant";
+                }
+
+                // Row colors
+                let rowBg = "bg-surface-container-low";
+                if (isSelected) rowBg = "bg-[#24272a] border border-secondary shadow-lg";
+
+                // Action Column content
+                let actionCol = "";
+                if (session.status === 'ACTIVE') {
+                    actionCol = `<button class="material-symbols-outlined hover:text-secondary transition-colors ${isSelected ? 'text-secondary' : 'text-on-surface-variant'}" title="Select for Freeze">lock_open</button>`;
+                } else if (session.status === 'FROZEN') {
+                    actionCol = `<span class="material-symbols-outlined text-error font-bold" title="Frozen / Isolated">lock</span>`;
+                } else {
+                    actionCol = `<span class="material-symbols-outlined text-primary" title="Approved Action">check_circle</span>`;
+                }
+
+                const tr = document.createElement("tr");
+                tr.className = `group cursor-pointer transition-all duration-200`;
+                tr.innerHTML = `
+                    <td class="${rowBg} rounded-l-lg p-3 border-y border-l border-outline-variant">
+                        <div class="flex items-center gap-2">
+                            <div class="w-6 h-6 rounded flex items-center justify-center text-[10px] uppercase font-bold font-label-md ${session.classification === 'SUSPICIOUS' ? 'bg-error-container text-error' : 'bg-primary-container text-primary'}">
+                                ${session.user_identity.substring(0, 2)}
+                            </div>
+                            <span class="text-sm font-medium ${session.status === 'FROZEN' ? 'line-through opacity-50' : ''}">${session.user_identity}</span>
+                        </div>
+                    </td>
+                    <td class="${rowBg} p-3 border-y border-outline-variant">
+                        <span class="font-label-md text-xs text-on-surface-variant">${session.targeted_resource}</span>
+                    </td>
+                    <td class="${rowBg} p-3 border-y border-outline-variant">
+                        <div class="flex items-center gap-2">
+                            <span class="px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-tight ${riskBadgeClass}">
+                                ${statusLabel}
+                            </span>
+                            <span class="text-xs font-label-md font-bold ${session.classification === 'SUSPICIOUS' && session.status !== 'FROZEN' ? 'text-error' : 'text-on-surface-variant'}">
+                                ${session.anomaly_score}
+                            </span>
+                        </div>
+                    </td>
+                    <td class="${rowBg} rounded-r-lg p-3 border-y border-r border-outline-variant text-right">
+                        ${actionCol}
+                    </td>
+                `;
+
+                // Set up click handler to select for freeze
+                tr.addEventListener("click", () => {
+                    if (session.status !== 'ACTIVE') return;
+                    
+                    if (selectedSessionId === session.session_id) {
+                        // deselect
+                        selectedSessionId = null;
+                    } else {
+                        // select
+                        selectedSessionId = session.session_id;
+                    }
+                    renderSessionsTable();
+                    updateFreezeControl();
+                });
+
+                tbody.appendChild(tr);
+            });
+        }
+
+        // Render Workflows Page
+        function renderWorkflowsView() {
+            const listContainer = document.getElementById("workflows-list");
+            listContainer.innerHTML = "";
+
+            if (pendingWorkflowsData.length === 0) {
+                listContainer.innerHTML = `
+                    <div class="bg-surface-container border border-outline-variant rounded-xl p-8 text-center">
+                        <span class="material-symbols-outlined text-primary text-5xl mb-3">verified</span>
+                        <h3 class="font-title-md text-title-md text-on-surface">No Pending Access Approvals</h3>
+                        <p class="text-on-surface-variant font-label-md text-xs mt-2">All administrative privilege escalation workflows have been reviewed and approved.</p>
+                    </div>
+                `;
+                return;
+            }
+
+            pendingWorkflowsData.forEach((wf, index) => {
+                // We use different friction patterns. The first one gets the complex slider, others show inline action controls
+                const isFirst = index === 0;
+                
+                if (isFirst) {
+                    listContainer.innerHTML += `
+                        <div class="bg-surface-container border-2 border-secondary rounded-xl p-8 relative overflow-hidden group transition-all duration-500 hover:bg-[#24272a]">
+                            <!-- Background Glow Effect -->
+                            <div class="absolute -top-24 -right-24 w-64 h-64 bg-secondary/10 rounded-full blur-[80px] group-hover:bg-secondary/20 transition-all"></div>
+                            
+                            <div class="flex justify-between items-start relative z-10">
+                                <div class="flex gap-4">
+                                    <div class="w-12 h-12 rounded-lg bg-secondary/20 flex items-center justify-center border border-secondary/40">
+                                        <span class="material-symbols-outlined text-secondary animate-bounce" style="font-variation-settings: 'FILL' 1;">warning</span>
+                                    </div>
+                                    <div>
+                                        <h3 class="font-title-md text-title-md text-on-surface">Root Credential Request</h3>
+                                        <p class="text-on-surface-variant font-label-md text-label-md">Reference Workflow ID: <span class="font-bold text-secondary">${wf.workflow_id}</span></p>
+                                    </div>
+                                </div>
+                                <div class="relative group/tooltip">
+                                    <span class="material-symbols-outlined text-secondary cursor-help">info</span>
+                                    <div class="absolute right-0 top-8 w-64 p-4 glass-effect border border-outline-variant rounded-lg opacity-0 pointer-events-none group-hover/tooltip:opacity-100 group-hover/tooltip:translate-y-0 translate-y-2 transition-all z-20 text-xs shadow-xl">
+                                        <p class="font-bold text-secondary mb-1">RISK PROFILE ASSESSMENT</p>
+                                        <p class="text-on-surface-variant">Requesting root credentials for ${wf.targeted_resource}. Anomaly score is currently ${wf.anomaly_score}. Requires deliberate justification to authorize.</p>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="mt-8 grid grid-cols-3 gap-6 relative z-10">
+                                <div class="p-4 rounded-lg bg-surface-container-low border border-outline-variant">
+                                    <p class="font-label-md text-label-md text-on-surface-variant mb-1">REQUESTOR</p>
+                                    <p class="font-body-lg text-on-surface font-bold">${wf.user_identity}</p>
+                                    <p class="text-xs text-on-surface-variant">Admin Privilege User</p>
+                                </div>
+                                <div class="p-4 rounded-lg bg-surface-container-low border border-outline-variant">
+                                    <p class="font-label-md text-label-md text-on-surface-variant mb-1">TARGETED RESOURCE</p>
+                                    <p class="font-body-lg text-on-surface font-bold">${wf.targeted_resource}</p>
+                                    <p class="text-xs text-on-surface-variant">Critical Infrastructure Node</p>
+                                </div>
+                                <div class="p-4 rounded-lg bg-surface-container-low border border-outline-variant">
+                                    <p class="font-label-md text-label-md text-on-surface-variant mb-1">METRICS</p>
+                                    <p class="font-body-lg text-on-surface font-bold">Score: ${wf.anomaly_score}</p>
+                                    <p class="text-xs text-on-surface-variant">${wf.duration} min duration, ${wf.command_density} cmds/min</p>
+                                </div>
+                            </div>
+                            
+                            <!-- Friction Components -->
+                            <div class="mt-10 p-6 bg-surface-container-highest rounded-xl border border-outline-variant space-y-6 relative z-10">
+                                <div class="space-y-2">
+                                    <label class="block font-label-md text-label-md text-on-surface-variant" for="wf-justification">MANDATORY JUSTIFICATION CODE / REASON</label>
+                                    <input class="w-full bg-surface-container border border-outline text-on-surface px-4 py-3 rounded-lg focus:ring-2 focus:ring-secondary focus:border-secondary outline-none font-label-md placeholder:text-surface-variant transition-all" id="wf-justification" placeholder="Enter manual override description (required to break automated reflex)" type="text"/>
+                                    <p class="text-[10px] text-on-surface-variant uppercase tracking-wider">Breaks habituated interaction: Provide explicit rationale before sliding.</p>
+                                </div>
+                                
+                                <!-- SLIDE TO AUTHORIZE -->
+                                <div class="relative h-16 bg-surface-container-low border border-outline-variant rounded-xl overflow-hidden flex items-center justify-center group/slider">
+                                    <div class="absolute left-0 top-0 h-full bg-secondary/20 transition-all w-0" id="slider-progress"></div>
+                                    <span class="relative z-10 font-label-md text-label-md text-on-surface-variant pointer-events-none uppercase tracking-widest select-none">Slide to Authorize Access</span>
+                                    <input class="absolute inset-0 w-full h-full opacity-0 cursor-pointer custom-slider-input" id="auth-slider" max="100" min="0" type="range" value="0"/>
+                                    <!-- Custom Thumb -->
+                                    <div class="absolute left-2 top-2 h-12 w-12 bg-secondary rounded-lg flex items-center justify-center shadow-lg transition-transform pointer-events-none" id="slider-thumb">
+                                        <span class="material-symbols-outlined text-on-secondary font-bold">chevron_right</span>
+                                    </div>
+                                </div>
+                                <div class="flex justify-between items-center text-[10px] font-label-md text-on-surface-variant opacity-60">
+                                    <button class="hover:text-error transition-colors font-bold" onclick="rejectWorkflow('${wf.workflow_id}')">REJECT REQUEST</button>
+                                    <span>AWAITING HIGH-FRICTION APPROVAL</span>
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                } else {
+                    // Render secondary pending workflows
+                    listContainer.innerHTML += `
+                        <div class="bg-surface-container border border-outline-variant rounded-xl p-6 hover:border-secondary transition-all">
+                            <div class="flex justify-between mb-4">
+                                <span class="px-2 py-1 bg-secondary/10 text-secondary border border-secondary/30 rounded text-[10px] font-bold uppercase">Escalation Pending</span>
+                                <span class="font-label-md text-xs text-on-surface-variant">Workflow: ${wf.workflow_id}</span>
+                            </div>
+                            <div class="grid grid-cols-2 gap-4 mb-4">
+                                <div>
+                                    <h4 class="font-label-md text-xs text-on-surface-variant uppercase">Requestor / Node</h4>
+                                    <p class="font-body-lg text-on-surface font-bold mt-1">${wf.user_identity}</p>
+                                    <p class="text-xs text-on-surface-variant">${wf.targeted_resource}</p>
+                                </div>
+                                <div>
+                                    <h4 class="font-label-md text-xs text-on-surface-variant uppercase">Metrics Logged</h4>
+                                    <p class="font-body-lg text-on-surface font-bold mt-1">Anomaly: ${wf.anomaly_score}</p>
+                                    <p class="text-xs text-on-surface-variant">${wf.duration} mins duration</p>
+                                </div>
+                            </div>
+                            <div class="pt-4 border-t border-outline-variant flex justify-between items-center">
+                                <button class="text-xs font-bold text-on-surface-variant hover:text-error transition-colors uppercase tracking-wider" onclick="rejectWorkflow('${wf.workflow_id}')">REJECT</button>
+                                <button class="px-4 py-1.5 bg-secondary text-on-secondary font-bold text-xs rounded hover:bg-yellow-500 transition-colors uppercase tracking-wider" onclick="openApprovalModal('${wf.workflow_id}')">APPROVE ACCESS</button>
+                            </div>
+                        </div>
+                    `;
+                }
+            });
+
+            // Set up events for the primary slider after HTML loads
+            setupPrimarySlider();
+        }
+
+        // Setup primary workflow slider interaction logic
+        function setupPrimarySlider() {
+            const sliderInput = document.getElementById('auth-slider');
+            const sliderThumb = document.getElementById('slider-thumb');
+            const sliderProgress = document.getElementById('slider-progress');
+            const justificationInput = document.getElementById('wf-justification');
+
+            if (!sliderInput) return;
+
+            sliderInput.addEventListener('input', (e) => {
+                const val = e.target.value;
+                const trackWidth = sliderInput.offsetWidth;
+                const thumbWidth = 48; 
+                const maxTravel = trackWidth - thumbWidth - 16; 
+                const translateX = (val / 100) * maxTravel;
+                
+                sliderThumb.style.transform = `translateX(${translateX}px)`;
+                sliderProgress.style.width = `${val}%`;
+            });
+
+            sliderInput.addEventListener('change', async (e) => {
+                const val = e.target.value;
+                const firstWf = pendingWorkflowsData[0];
+                if (!firstWf) return;
+
+                if (val < 100) {
+                    // Snap back if released early
+                    sliderInput.value = 0;
+                    sliderThumb.style.transform = `translateX(0px)`;
+                    sliderProgress.style.width = `0%`;
+                } else {
+                    // Check justification code input first to enforce script break
+                    const reason = justificationInput.value.trim();
+                    if (reason === "") {
+                        alert("Authorization Blocked: You must enter a brief justification statement first.");
+                        sliderInput.value = 0;
+                        sliderThumb.style.transform = `translateX(0px)`;
+                        sliderProgress.style.width = `0%`;
+                    } else {
+                        // Confirm and submit
+                        const confirmMsg = `WARNING: You are authorizing root access to ${firstWf.targeted_resource} for ${firstWf.user_identity}.\n\nReason: "${reason}"\n\nConfirm execution?`;
+                        if (confirm(confirmMsg)) {
+                            await submitApproval(firstWf.workflow_id, reason);
+                        } else {
+                            sliderInput.value = 0;
+                            sliderThumb.style.transform = `translateX(0px)`;
+                            sliderProgress.style.width = `0%`;
+                        }
+                    }
+                }
+            });
+        }
+
+        // Secondary approval triggers
+        function openApprovalModal(workflowId) {
+            currentApprovalWfId = workflowId;
+            modalWorkflowId.innerText = workflowId;
+            approveReason.value = "";
+            approveModal.classList.remove("hidden");
+        }
+
+        closeModalBtn.addEventListener("click", () => {
+            approveModal.classList.add("hidden");
+            currentApprovalWfId = null;
+        });
+
+        submitApproveBtn.addEventListener("click", async () => {
+            const reason = approveReason.value.trim();
+            if (reason === "") {
+                alert("Please provide an approval reason.");
+                return;
+            }
+            await submitApproval(currentApprovalWfId, reason);
+            approveModal.classList.add("hidden");
+            currentApprovalWfId = null;
+        });
+
+        // Submit approval API network call
+        async function submitApproval(workflowId, reason) {
+            try {
+                const res = await fetch(`${API_BASE}/api/approve`, {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ workflow_id: workflowId, reason: reason })
+                });
+
+                if (!res.ok) {
+                    const errData = await res.json();
+                    throw new Error(errData.detail || "Approval failed");
+                }
+
+                const result = await res.json();
+                alert(`Success: ${result.message}`);
+                
+                // Add activity stream event
+                logActivityEvent(`Access approved for workflow ${workflowId}`, `Reason: ${reason}`, 'text-primary');
+
+                // Refresh state
+                await refreshData();
+            } catch (err) {
+                alert(`Error approving request: ${err.message}`);
+            }
+        }
+
+        // Mock Reject flow
+        function rejectWorkflow(workflowId) {
+            if (confirm(`Are you sure you want to REJECT workflow: ${workflowId}?`)) {
+                alert(`Workflow ${workflowId} rejected.`);
+                logActivityEvent(`Access request rejected for workflow ${workflowId}`, `Rejected by administrator`, 'text-error');
+                // Normally this would call an API, here we just filter/remove it for dynamic feel
+                pendingWorkflowsData = pendingWorkflowsData.filter(wf => wf.workflow_id !== workflowId);
+                renderWorkflowsView();
+                document.getElementById("pending-approvals-count").innerText = String(pendingWorkflowsData.length).padStart(2, '0');
+            }
+        }
+
+        // 3. Emergency Session Freeze Slider Behavior
+        const freezeSlider = document.getElementById('freezeSlider');
+        const freezeHint = document.getElementById('freeze-slider-hint');
+
+        function updateFreezeControl() {
+            if (selectedSessionId) {
+                // Find user identity for selected session
+                const session = activeSessionsData.find(s => s.session_id === selectedSessionId);
+                freezeSlider.disabled = false;
+                freezeHint.innerText = `Slide to isolate/freeze session: ${session.user_identity} (${selectedSessionId})`;
+                freezeHint.className = "text-center font-label-md text-xs text-secondary font-bold mt-3 animate-pulse";
+            } else {
+                freezeSlider.disabled = true;
+                freezeSlider.value = 0;
+                freezeHint.innerText = "Select an active session from the table to freeze";
+                freezeHint.className = "text-center font-label-md text-[10px] text-on-surface-variant mt-3";
+            }
+        }
+
+        freezeSlider.addEventListener('input', function() {
+            // Nothing needed on slide except tracking visual progress (handled by CSS box-shadow)
+        });
+
+        freezeSlider.addEventListener('change', async function() {
+            if (this.value > 90) {
+                const targetSession = activeSessionsData.find(s => s.session_id === selectedSessionId);
+                if (!targetSession) return;
+
+                const confirmMsg = `🚨 EMERGENCY PROTOCOL TRIGGERED 🚨\n\nAre you sure you want to isolate/freeze user "${targetSession.user_identity}" session?\n\nThis will flush security state cache and isolate active network routes.`;
+                
+                if (confirm(confirmMsg)) {
+                    await executeFreeze(selectedSessionId);
+                } else {
+                    this.value = 0;
+                }
+            } else {
+                this.value = 0;
+            }
+        });
+
+        async function executeFreeze(sessionId) {
+            try {
+                const res = await fetch(`${API_BASE}/api/freeze`, {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ session_id: sessionId })
+                });
+
+                if (!res.ok) {
+                    const errData = await res.json();
+                    throw new Error(errData.detail || "Freeze failed");
+                }
+
+                const result = await res.json();
+                alert(`SUCCESS: ${result.message}`);
+                
+                // Add activity stream event
+                logActivityEvent(`EMERGENCY FREEZE: ${sessionId}`, `Isolating active network routes`, 'text-error animate-pulse font-bold');
+
+                // Clear selection
+                selectedSessionId = null;
+                updateFreezeControl();
+                
+                // Refresh state
+                await refreshData();
+            } catch (err) {
+                alert(`Error initiating freeze protocol: ${err.message}`);
+                freezeSlider.value = 0;
+            }
+        }
+
+        // Logger for Activity stream
+        function logActivityEvent(title, detail, textStyleClass) {
+            const stream = document.getElementById("activity-stream");
+            const now = new Date();
+            const timeStr = now.toTimeString().split(' ')[0];
+
+            const eventDiv = document.createElement("div");
+            eventDiv.className = "relative pl-8 group";
+            eventDiv.innerHTML = `
+                <div class="absolute left-0 top-1 w-6 h-6 rounded-full bg-surface-container border-2 border-secondary flex items-center justify-center z-10">
+                    <span class="w-1.5 h-1.5 bg-secondary rounded-full"></span>
+                </div>
+                <p class="font-label-md text-xs ${textStyleClass}">${timeStr}</p>
+                <p class="text-sm font-medium mt-1">${title}</p>
+                <p class="text-xs text-on-surface-variant mt-1">${detail}</p>
+            `;
+            stream.insertBefore(eventDiv, stream.querySelector(".absolute").nextSibling);
+        }
+
+        // Main Refresh Routine
+        async function refreshData() {
+            await updateStatusCounters();
+            await updateSessionsTable();
+        }
+
+        // Initialize Loops
+        refreshData();
+        setInterval(refreshData, 3000); // Poll status/sessions every 3 seconds
+
+        // Add visual border hovering for card effects
+        const cards = document.querySelectorAll('.glass-card');
+        cards.forEach(card => {
+            card.addEventListener('mouseenter', () => {
+                card.style.borderColor = '#8a9294'; // outline color
+            });
+            card.addEventListener('mouseleave', () => {
+                card.style.borderColor = '#2d3135'; // outline-variant
+            });
+        });
+    </script>
+</body>
+</html>

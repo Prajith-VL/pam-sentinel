@@ -1,81 +1,64 @@
-# PAM Sentinel
+# PAM Sentinel 🛡️
+### AI-Driven Privileged Access Management & Real-Time Insider Threat Detection
 
-A **Privileged Access Management (PAM) Sentinel** prototype for insider threat detection using machine learning and a real-time executive dashboard.
-
----
-
-## Project Structure
-
-```
-├── anomaly_detector.py   # ML Anomaly Detection Engine (scikit-learn IsolationForest)
-├── main.py               # FastAPI Backend — 4 REST endpoints
-├── test_backend.py       # Automated pytest verification suite (8/8 passed)
-└── index.html            # Dark-themed Executive Risk Dashboard (SPA)
-```
+PAM Sentinel is a proactive, zero-trust security infrastructure prototype engineered to intercept privileged access misuse and insider threats in real time. By shifting away from passive, static credential vaults, it establishes a live **behavioral analysis loop** coupled with an **executive dashboard grounded in cognitive psychology** to isolate malicious, negligent, or compromised administrative sessions before data exfiltration occurs.
 
 ---
 
-## Features
+## 🚀 Core Features & Architectural Pillars
 
-- **ML-Powered Risk Scoring** — IsolationForest trained on synthetic normal session profiles. Scores each session 0–100 (`>75` = SUSPICIOUS).
-- **FastAPI REST API** — In-memory session state, 4 endpoints: `/api/status`, `/api/sessions`, `/api/freeze`, `/api/approve`
-- **Live Dashboard** — Polls backend every 3 seconds. Animated health gauge, elevated risk table, emergency freeze slider.
-- **Approval Workflows** — High-friction UX (mandatory justification + swipe-to-authorize) to prevent accidental privilege escalation.
+### 1. Machine Learning Anomaly Detection Core
+* **Algorithm:** Driven by a calibrated `IsolationForest` engine (Scikit-Learn).
+* **Telemetry Matrix:** Evaluates real-time behavioral vectors across three primary streams:
+  * **Session Duration:** Continuous execution window (Minutes).
+  * **Command Density:** Transaction frequency (Administrative operations executed per minute).
+  * **Core Hours Mismatch:** Binary indicator evaluating out-of-bounds structural time windows.
+* **Continuous Score Calibration:** Implements a piecewise linear interpolation matrix mapping raw mathematical decision boundaries to a highly readable `0-100` Anomaly Score. Any session exceeding a threshold of **75** is automatically re-classified as `SUSPICIOUS`.
 
----
+### 2. Zero-Vault Architectural Pipeline (FastAPI Backend)
+* Eliminates the single point of failure standard in static administrative databases.
+* Engineered with a thread-safe, reactive in-memory data state store cache.
+* Fully configured with Cross-Origin Resource Sharing (CORS) security handlers to guarantee seamless browser execution loops.
 
-## Tech Stack
-
-| Layer | Technology |
-|---|---|
-| ML Engine | Python, scikit-learn (IsolationForest), NumPy |
-| Backend | FastAPI, Uvicorn, Pydantic |
-| Testing | pytest, httpx, FastAPI TestClient |
-| Frontend | HTML, Tailwind CSS CDN, Vanilla JavaScript |
-
----
-
-## How to Run
-
-### 1. Install Dependencies
-```bash
-pip install fastapi uvicorn scikit-learn numpy pytest httpx
-```
-
-### 2. Start the Backend Server
-```bash
-uvicorn main:app --reload --port 8000
-```
-
-### 3. Open the Dashboard
-Open `index.html` in your browser.
-
-### 4. Run Tests
-```bash
-pytest test_backend.py -v
-```
+### 3. Cognitive Psychology-Informed Interface (Tailwind CSS Canvas)
+* **Alert Fatigue Mitigation (Miller's Law):** Layout is deliberately chunked into exactly 5 distinct visual telemetry clusters to maintain high cognitive processing speeds under stress.
+* **Friction Barriers:** Implements structural human-in-the-loop validation hurdles (such as mandatory justification inputs and custom interactive authorization sliders) to interrupt mindless, automated click-scripts and prevent accidental, complacent security overrides.
 
 ---
 
-## API Endpoints
+## 📊 System Architecture & Data Flow
 
-| Endpoint | Method | Description |
-|---|---|---|
-| `/api/status` | `GET` | System health score, active sessions, pending approvals |
-| `/api/sessions` | `GET` | All 36 session records with anomaly scores |
-| `/api/freeze` | `POST` | Freeze/isolate a session `{ "session_id": "..." }` |
-| `/api/approve` | `POST` | Approve a workflow `{ "workflow_id": "...", "reason": "..." }` |
-| `/docs` | `GET` | Auto-generated Swagger UI |
-
----
-
-## Test Results
-
-```
-============================= test session starts =============================
-collected 8 items
-
-test_backend.py ........                                         [100%]
-
-======================== 8 passed in 3.69s =============================
-```
+```text
+┌──────────────────────────────────────────────────────────────┐
+│                    CLIENT LAYER (Browser)                     │
+│                     index.html  (SPA)                         │
+│   ┌───────────────┐  ┌────────────────┐  ┌────────────────┐  │
+│   │ Health Gauge  │  │ Sessions Table │  │ Freeze Slider  │  │
+│   │  /api/status  │  │ /api/sessions  │  │  /api/freeze   │  │
+│   └──────┬────────┘  └───────┬────────┘  └────────┬───────┘  │
+│          │ fetch()           │ fetch()             │ fetch()   │
+└──────────┼───────────────────┼─────────────────────┼──────────┘
+           │  HTTP (Port 8000) │                     │
+           ▼                   ▼                     ▼
+┌──────────────────────────────────────────────────────────────┐
+│                  BACKEND LAYER (FastAPI / Uvicorn)            │
+│                          main.py                             │
+│                                                              │
+│  GET /api/status   ──> Multi-counter cluster engine          │
+│  GET /api/sessions ──> Returns active seeded database array  │
+│  POST /api/freeze  ──> Mutates state target -> FROZEN        │
+│  POST /api/approve ──> Registers override validation reason  │
+│                                                              │
+│  ┌──────────────────────────────────────────────────────┐    │
+│  │              In-Memory Thread-Safe Cache             │    │
+│  │  sessions_db = [{ session telemetry elements }]     │    │
+│  └──────────────────────────────────────────────────────┘    │
+│             │ score_session()                                 │
+└─────────────┼────────────────────────────────────────────────┘
+              ▼
+┌──────────────────────────────────────────────────────────────┐
+│              ML LAYER (anomaly_detector.py)                  │
+│                                                              │
+│  IsolationForest Engine (Unsupervised Outlier Detection)      │
+│  Piecewise Linear Interpolation Range: 0 - 100               │
+└──────────────────────────────────────────────────────────────┘
